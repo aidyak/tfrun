@@ -15,6 +15,14 @@ M.schemes = {
 	},
 }
 
+local terraform_actions = {
+	{ label = "plan", command = "terraform plan" },
+	{ label = "apply", command = "terraform apply" },
+	{ label = "destroy", command = "terraform destroy" },
+	{ label = "fmt", command = "terraform fmt" },
+	{ label = "validate", command = "terraform validate" },
+}
+
 function M.pick()
 	vim.ui.select(M.schemes, {
 		prompt = "Select terraform target",
