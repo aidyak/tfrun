@@ -23,6 +23,29 @@ local terraform_actions = {
 	{ label = "validate", command = "terraform validate" },
 }
 
+local function run_terraform(dir, cmd)
+	if vim.fn.isdirectory(dir) == 0 then
+		vim.notify("Directory does not exist: " .. dir, vim.log.levels.ERROR)
+		return
+	end
+
+	vim.system(cmd, {
+		cwd = dir,
+		text = true,
+	}, function(obj)
+		vim.schedule(function()
+			if obj.code == 0 then
+				vim.notify(
+					obj.stdout ~= "" and obj.stdout or "Command executed successfully: " .. cmd,
+					vim.log.levels.INFO
+				)
+			else
+				vim.notify(obj.stderr ~= "" and obj.stderr or "Command failed: " .. cmd)
+			end
+		end)
+	end)
+end
+
 function M.pick()
 	vim.ui.select(M.schemes, {
 		prompt = "Select terraform target",
@@ -34,8 +57,18 @@ function M.pick()
 			return
 		end
 
-		vim.cmd(vim.fn.fnamescape(choice.dir))
-		vim.notify("cwd: " .. vim.fn.getcwd())
+		vim.ui.select(terraform_actions, {
+			prompt = "Select terraform action",
+			format_item = function(item)
+				return item.label
+			end,
+		}, function(action_choice)
+			if not action_choice then
+				return
+			end
+
+			run_terraform(choice.dir, action_choice.command)
+		end)
 	end)
 end
 
