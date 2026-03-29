@@ -15,11 +15,7 @@ M.schemes = {
 	},
 }
 
-local default_keys = {
-	pick = "<leader>tf",
-}
-
-function M.setup(opts)
+function M.pick()
 	vim.ui.select(M.schemes, {
 		prompt = "Select terraform target",
 		format_item = function(item)
